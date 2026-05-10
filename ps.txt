@@ -1,0 +1,30 @@
+Problem Statement: Metrics Collection System
+
+Theme: Observability & Monitoring Systems
+
+Objective:
+Design and build a metrics collection system similar to Prometheus that collects,
+stores, and analyzes system metrics such as CPU usage, memory, request latency,
+and error rates from multiple services. The system should allow real-time monitoring
+and alerting to help engineers understand system health and performance.
+
+Key Features:
+1. Metrics Collection (Ingestion) - Collect metrics from multiple services at regular intervals
+2. Time-Series Storage - Store metrics with timestamps, allow querying over time ranges
+3. Real-Time Querying - Fetch metrics for dashboards, support aggregation (avg, max, sum)
+4. Alerting System - Trigger alerts when thresholds are crossed
+5. Visualization Dashboard - Display graphs and trends, provide system insights
+
+Functional Requirements:
+- System should collect metrics from services
+- Metrics should be stored with timestamps
+- Users should query metrics over time
+- System should generate alerts for abnormal values
+- System should support multiple services
+
+Non-Functional Requirements:
+- Scalability: Handle millions of metric data points
+- Low Latency: Queries should return quickly
+- High Availability: Monitoring system should always be available
+- Durability: Metrics should not be lost
+- Efficiency: Storage should be optimized for time-series data

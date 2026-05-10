@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Metrics Collection System — Real-time observability dashboard for monitoring system health, metrics, and alerts">
+    <title>📊 MetricsHub — Observability Dashboard</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- ═══════════════ HEADER ═══════════════ -->
+        <header class="header" id="main-header">
+            <div class="header-left">
+                <div class="header-logo">📊</div>
+                <div>
+                    <div class="header-title">MetricsHub</div>
+                    <div class="header-subtitle">Observability & Monitoring System</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-badge active">
+                    <span class="status-dot"></span>
+                    <span>System Active</span>
+                </div>
+                <span class="uptime-text" id="uptime-display">Uptime: --:--:--</span>
+            </div>
+        </header>
+
+        <!-- ═══════════════ NAVIGATION ═══════════════ -->
+        <nav class="nav-tabs" id="main-nav">
+            <button class="nav-tab active" data-tab="overview" id="nav-overview">
+                <span class="tab-icon">🏠</span> Overview
+            </button>
+            <button class="nav-tab" data-tab="services" id="nav-services">
+                <span class="tab-icon">🖥️</span> Services
+            </button>
+            <button class="nav-tab" data-tab="charts" id="nav-charts">
+                <span class="tab-icon">📈</span> Charts
+            </button>
+            <button class="nav-tab" data-tab="alerts" id="nav-alerts">
+                <span class="tab-icon">🔔</span> Alerts
+                <span class="tab-badge" id="alert-badge" style="display:none">0</span>
+            </button>
+            <button class="nav-tab" data-tab="query" id="nav-query">
+                <span class="tab-icon">🔍</span> Query Explorer
+            </button>
+        </nav>
+
+        <!-- ═══════════════ OVERVIEW TAB ═══════════════ -->
+        <div class="tab-content active" id="tab-overview">
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Metrics</div>
+                    <div class="stat-value" id="stat-total-metrics">—</div>
+                    <div class="stat-detail">Unique metric names</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Data Points</div>
+                    <div class="stat-value" id="stat-data-points">—</div>
+                    <div class="stat-detail">Total stored</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Services</div>
+                    <div class="stat-value" id="stat-services">—</div>
+                    <div class="stat-detail">Reporting metrics</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Ingestion Rate</div>
+                    <div class="stat-value" id="stat-ingestion-rate">—</div>
+                    <div class="stat-detail">Points per second</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Alerts</div>
+                    <div class="stat-value" id="stat-alerts">—</div>
+                    <div class="stat-detail">Configured rules</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Firing Alerts</div>
+                    <div class="stat-value" id="stat-firing">—</div>
+                    <div class="stat-detail">Currently triggered</div>
+                </div>
+            </div>
+
+            <!-- Quick View Charts -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">⚡ CPU Usage (All Services)</div>
+                    </div>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="overview-cpu-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">💾 Memory Usage (All Services)</div>
+                    </div>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="overview-memory-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ SERVICES TAB ═══════════════ -->
+        <div class="tab-content" id="tab-services">
+            <div class="services-grid" id="services-grid">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🖥️</div>
+                    <div class="empty-state-text">Loading services...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ CHARTS TAB ═══════════════ -->
+        <div class="tab-content" id="tab-charts">
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">⚡ CPU Usage</div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-range="300" onclick="updateChartRange('cpu', 300, this)">5m</button>
+                            <button class="chart-btn" data-range="900" onclick="updateChartRange('cpu', 900, this)">15m</button>
+                            <button class="chart-btn" data-range="3600" onclick="updateChartRange('cpu', 3600, this)">1h</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="chart-cpu"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">💾 Memory Usage</div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-range="300" onclick="updateChartRange('memory', 300, this)">5m</button>
+                            <button class="chart-btn" data-range="900" onclick="updateChartRange('memory', 900, this)">15m</button>
+                            <button class="chart-btn" data-range="3600" onclick="updateChartRange('memory', 3600, this)">1h</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="chart-memory"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">🚀 Request Latency</div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-range="300" onclick="updateChartRange('latency', 300, this)">5m</button>
+                            <button class="chart-btn" data-range="900" onclick="updateChartRange('latency', 900, this)">15m</button>
+                            <button class="chart-btn" data-range="3600" onclick="updateChartRange('latency', 3600, this)">1h</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="chart-latency"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">❌ Error Rate</div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-range="300" onclick="updateChartRange('error', 300, this)">5m</button>
+                            <button class="chart-btn" data-range="900" onclick="updateChartRange('error', 900, this)">15m</button>
+                            <button class="chart-btn" data-range="3600" onclick="updateChartRange('error', 3600, this)">1h</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="chart-error"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ ALERTS TAB ═══════════════ -->
+        <div class="tab-content" id="tab-alerts">
+            <!-- New Alert Form -->
+            <div class="card" style="margin-bottom: 24px">
+                <div class="card-header">
+                    <div class="card-title">➕ Create New Alert Rule</div>
+                </div>
+                <div class="card-body">
+                    <div class="alert-form" id="new-alert-form">
+                        <div class="form-group">
+                            <label class="form-label">Alert Name</label>
+                            <input type="text" class="form-input" id="alert-form-name" placeholder="e.g., High CPU">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Metric Name</label>
+                            <select class="form-select" id="alert-form-metric">
+                                <option value="cpu_usage">cpu_usage</option>
+                                <option value="memory_usage">memory_usage</option>
+                                <option value="request_latency_ms">request_latency_ms</option>
+                                <option value="error_rate">error_rate</option>
+                                <option value="active_connections">active_connections</option>
+                                <option value="cache_hit_ratio">cache_hit_ratio</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Condition</label>
+                            <select class="form-select" id="alert-form-condition">
+                                <option value=">">&gt; Greater than</option>
+                                <option value="<">&lt; Less than</option>
+                                <option value=">=">&gt;= Greater or equal</option>
+                                <option value="<=">&lt;= Less or equal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Threshold</label>
+                            <input type="number" class="form-input" id="alert-form-threshold" placeholder="80" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Severity</label>
+                            <select class="form-select" id="alert-form-severity">
+                                <option value="info">Info</option>
+                                <option value="warning" selected>Warning</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="justify-content: flex-end">
+                            <button class="btn btn-primary" onclick="createAlert()" id="create-alert-btn">
+                                🔔 Create Alert
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Alert Rules -->
+            <div class="card" style="margin-bottom: 24px">
+                <div class="card-header">
+                    <div class="card-title">📋 Alert Rules</div>
+                </div>
+                <div class="card-body">
+                    <div class="alerts-container" id="alerts-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔔</div>
+                            <div class="empty-state-text">Loading alerts...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert History -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📜 Alert History</div>
+                </div>
+                <div class="card-body">
+                    <div class="timeline" id="alert-history-timeline">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📜</div>
+                            <div class="empty-state-text">No alert events yet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ QUERY EXPLORER TAB ═══════════════ -->
+        <div class="tab-content" id="tab-query">
+            <div class="card" style="margin-bottom: 24px">
+                <div class="card-header">
+                    <div class="card-title">🔍 Query Builder</div>
+                </div>
+                <div class="card-body">
+                    <div class="query-form" id="query-builder-form">
+                        <div class="form-group">
+                            <label class="form-label">Metric Name</label>
+                            <select class="form-select" id="query-metric">
+                                <option value="cpu_usage">cpu_usage</option>
+                                <option value="memory_usage">memory_usage</option>
+                                <option value="request_latency_ms">request_latency_ms</option>
+                                <option value="error_rate">error_rate</option>
+                                <option value="request_total">request_total</option>
+                                <option value="active_connections">active_connections</option>
+                                <option value="cache_hit_ratio">cache_hit_ratio</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Service (optional)</label>
+                            <select class="form-select" id="query-service">
+                                <option value="">All services</option>
+                                <option value="api-gateway">api-gateway</option>
+                                <option value="auth-service">auth-service</option>
+                                <option value="payment-service">payment-service</option>
+                                <option value="database-primary">database-primary</option>
+                                <option value="cache-server">cache-server</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Aggregation</label>
+                            <select class="form-select" id="query-aggregation">
+                                <option value="">None (raw data)</option>
+                                <option value="avg" selected>Average</option>
+                                <option value="max">Maximum</option>
+                                <option value="min">Minimum</option>
+                                <option value="sum">Sum</option>
+                                <option value="count">Count</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Time Range</label>
+                            <select class="form-select" id="query-time-range">
+                                <option value="300">Last 5 minutes</option>
+                                <option value="900">Last 15 minutes</option>
+                                <option value="1800">Last 30 minutes</option>
+                                <option value="3600" selected>Last 1 hour</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Interval</label>
+                            <select class="form-select" id="query-interval">
+                                <option value="10">10 seconds</option>
+                                <option value="30">30 seconds</option>
+                                <option value="60" selected>1 minute</option>
+                                <option value="300">5 minutes</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="justify-content: flex-end">
+                            <button class="btn btn-primary" onclick="executeQuery()" id="execute-query-btn">
+                                ▶ Execute Query
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Query Results -->
+            <div class="card" id="query-results-card" style="display: none">
+                <div class="card-header">
+                    <div class="card-title">📊 Query Results</div>
+                    <div class="result-stat" id="query-result-count">0 data points</div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-canvas-wrapper" style="height: 280px;">
+                        <canvas id="query-result-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

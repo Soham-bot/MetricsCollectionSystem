@@ -1,0 +1,13 @@
+graph LR
+    S1[api-gateway] --> C[Collector / Simulator]
+    S2[auth-service] --> C
+    S3[payment-service] --> C
+    S4[database-primary] --> C
+    S5[cache-server] --> C
+    C -->|POST /api/metrics| I[Ingestion Service - FastAPI]
+    I --> T[(Time-Series DB - SQLite)]
+    T --> Q[Query Engine]
+    T --> A[Alerting Engine]
+    Q --> D[Dashboard - Chart.js]
+    A -->|Fires alerts| D
+    D -->|GET /api/query| Q

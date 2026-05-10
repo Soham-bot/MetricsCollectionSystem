@@ -1,0 +1,39 @@
+sequenceDiagram
+    participant S as Services (Simulator)
+    participant API as Ingestion API
+    participant DB as Time-Series DB
+    participant QE as Query Engine
+    participant AE as Alerting Engine
+    participant UI as Dashboard
+
+    loop Every 5 seconds
+        S->>API: POST /api/metrics (batch of 25 metrics)
+        API->>DB: INSERT INTO metrics (batch)
+        DB-->>API: OK
+    end
+
+    loop Every 10 seconds
+        AE->>DB: Fetch latest metric values
+        DB-->>AE: Latest values per metric
+        AE->>AE: Evaluate rules (value > threshold?)
+        alt Threshold crossed
+            AE->>DB: UPDATE alert status → firing
+            AE->>AE: Log alert event
+        end
+    end
+
+    loop Every 5 seconds (auto-refresh)
+        UI->>API: GET /api/dashboard
+        API->>QE: get_dashboard_data()
+        QE->>DB: SELECT latest, services, stats
+        DB-->>QE: Results
+        QE-->>API: Dashboard JSON
+        API-->>UI: Render charts + stats
+    end
+
+    UI->>API: GET /api/query?metric_name=cpu_usage&aggregation=avg
+    API->>QE: execute_query()
+    QE->>DB: SELECT with GROUP BY time_bucket
+    DB-->>QE: Aggregated results
+    QE-->>API: JSON response
+    API-->>UI: Display chart
